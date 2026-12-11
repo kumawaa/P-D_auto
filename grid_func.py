@@ -1,0 +1,262 @@
+import Quartz
+from PIL import Image, ImageDraw
+import pyautogui
+import time
+import numpy as np
+import cv
+
+COLS, ROWS = 6, 5
+LEFT_MARGIN   = 8
+RIGHT_MARGIN  = 8
+BOTTOM_MARGIN = 8
+
+
+def find_window(name="iPhone Mirroring"):
+    """Find the first on-screen window whose owner name contains `name`.
+
+    Args:
+        name: Substring to match against the window's owner name.
+
+    Returns:
+        A tuple (x, y, width, height) with the window's screen bounds,
+        or None if no matching window is on screen.
+    """
+
+    for w in Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly, Quartz.kCGNullWindowID):
+        if name in (w.get("kCGWindowOwnerName") or ""):
+            b = w["kCGWindowBounds"]
+            return b["X"], b["Y"], b["Width"], b["Height"]
+
+
+def generate_grid(x, y, width, length):
+    """Compute the screen-space coordinates of each cell in the game board.
+
+    The board spans the window's width minus the left/right margins and sits
+    above the bottom margin. Cells are square, sized by the board width.
+
+    Args:
+        x: Left edge of the window in screen coordinates.
+        y: Top edge of the window in screen coordinates.
+        width: Window width in points.
+        length: Window height in points.
+
+    Returns:
+        A tuple (board_top, cells) where board_top is the y-coordinate of the
+        top of the board and cells maps each (col, row) index to a
+        (left, top, right, bottom) rectangle in screen coordinates.
+    """
+    board_left = x + LEFT_MARGIN
+    board_w = width - LEFT_MARGIN - RIGHT_MARGIN
+    cell = board_w / COLS
+    board_top = y + length - BOTTOM_MARGIN - ROWS * cell
+    cells = {}
+    for r in range(ROWS):
+        for c in range(COLS):
+            left = board_left + c * cell
+            top = board_top + r * cell
+            cells[(c, r)] = (round(left), round(top), round(left + cell), round(top + cell))
+    return board_top, cells
+
+
+def capture_region(x, y, width, length):
+    """Take a screenshot of an on-screen rectangle.
+
+    Args:
+        x: Left edge of the region in screen coordinates.
+        y: Top edge of the region in screen coordinates.
+        width: Region width in points.
+        length: Region height in points.
+
+    Returns:
+        A PIL Image in RGB mode. On Retina displays its pixel size is larger
+        than `width` x `length` by the backing scale factor.
+    """
+    rect = Quartz.CGRectMake(x, y, width, length)
+    cg = Quartz.CGWindowListCreateImage(
+        rect,
+        Quartz.kCGWindowListOptionOnScreenOnly,
+        Quartz.kCGNullWindowID,
+        Quartz.kCGWindowImageDefault,
+    )
+    w = Quartz.CGImageGetWidth(cg)
+    h = Quartz.CGImageGetHeight(cg)
+    bpr = Quartz.CGImageGetBytesPerRow(cg)
+    data = Quartz.CGDataProviderCopyData(Quartz.CGImageGetDataProvider(cg))
+    return Image.frombuffer("RGBA", (w, h), data, "raw", "BGRA", bpr, 1).convert("RGB")
+
+
+def show_grid(x, y, width, length, out="grid_check.png"):
+    """Capture a window, overlay the board grid with cell labels, and open it.
+
+    Draws a red rectangle and a "col,row" label over each cell, saves the
+    annotated image to `out`, opens it in Preview, and prints its size and
+    the scale factor between screen points and image pixels.
+
+    Args:
+        x: Left edge of the window in screen coordinates.
+        y: Top edge of the window in screen coordinates.
+        width: Window width in points.
+        length: Window height in points.
+        out: Path to save the annotated PNG to.
+    """
+    img = capture_region(x, y, width, length)
+    scale = img.width / width          # 2.0 on Retina
+    _, cells = generate_grid(x, y, width, length)
+    
+    draw = ImageDraw.Draw(img)
+    for (c, r), (l, t, rt, b) in cells.items():
+        box = [(l - x) * scale, (t - y) * scale, (rt - x) * scale, (b - y) * scale]
+        draw.rectangle(box, outline=(255, 0, 0), width=2)
+        draw.text((box[0] + 4, box[1] + 4), f"{c},{r}", fill=(255, 255, 255))
+
+    grid_monsters = get_grid_monsters(cells)
+    for (c, r), (l, t, rt, b) in grid_monsters.items():
+        box = [(l - x) * scale, (t - y) * scale, (rt - x) * scale, (b - y) * scale]
+        draw.rectangle(box, outline=(255, 0, 0), width=2)
+        draw.text((box[0] + 4, box[1] + 4), f"{c},{r}", fill=(255, 255, 255))
+
+    img.save(out)
+    img.show()                         # opens in Preview
+    print("image size:", img.size, "scale:", scale)
+
+
+def mouse_position():
+    """Return where my mouse is on screen
+    Stop returning mouse position once ESCAPE is pressed"""
+
+    print('Press Ctrl-C to quit.')
+    try:
+        while True:
+            x, y = pyautogui.position()
+            positionStr = 'X: ' + str(x).rjust(4) + ' Y: ' + str(y).rjust(4)
+            print(positionStr, end='')
+            print('\b' * len(positionStr), end='', flush=True)
+    except KeyboardInterrupt:
+        print('\n')
+
+
+def print_cells(x, y, width, length,print=False):
+    """print and return the cells"""
+    _,cells = generate_grid(x, y, width, length,)
+
+    if (print): {print(cells)}
+
+    return cells
+
+
+def get_grid_monsters(cells):
+    """Return a monster box above each column of the top row.
+
+    Each box spans the column's width and extends upward from the top row.
+    The -25 / -27 offsets are hand-tuned pixel adjustments.
+    """
+    grid_monsters = {}
+
+    for c in range(COLS):
+        cell = cells.get((c,0))
+        cell_h = cell[3] - cell[1]
+        grid_monsters[(c,0)] = (cell[0], cell[1]-25-cell_h, cell[2], cell[3]-27-cell_h)
+
+    return grid_monsters
+
+
+def get_grid_monsters_center(cells):
+    """return center of each monster box
+    Args:
+        cells: initial grid of the board
+        out: dictionary, key = i (left2right accordingly), values = x,y of i"""
+    grid_monsters = get_grid_monsters(cells)
+    center = {}
+
+    for c in range(COLS):
+        l, t, rt, b = grid_monsters.get((c,0))
+        center[c] = ((l+rt)/2, (t+b)/2)
+
+    return center
+
+
+def get_orbs_center(cells):
+    """return center of each orb box
+        Args:
+            cells: initial grid of the board
+            out: dictionary, key = (c,r), values = x,y of i"""
+    center = {}
+
+    for r in range(ROWS):
+            for c in range(COLS):
+                l, t, rt, b = cells.get((c,r))
+                center[(c,r)] = ((l+rt)/2, (t+b)/2)
+
+    return center
+
+
+def drag_orb(start, end, duration=0.5):
+    """Press on the start cell, move to the end cell while held, then release.
+
+    Args:
+        start: (x, y) screen coordinates to press on.
+        end: (x, y) screen coordinates to release on.
+        hold: Seconds to wait after pressing before moving, so the game registers the grab.
+        duration: Seconds the move from start to end takes.
+    """
+    # pyautogui.moveTo(start[0], start[1])
+    # pyautogui.mouseDown(button='left')
+    # pyautogui.moveTo(end[0], end[1], duration=duration)
+    # pyautogui.mouseUp(button='left')
+
+    pyautogui.moveTo(start[0], start[1])
+    pyautogui.dragTo(end[0], end[1], duration=duration,button='left')
+    pyautogui.mouseUp(button='left')
+
+
+
+def region_brightness(img):
+    """Mean luminance (0-255) of a PIL image."""
+    return np.asarray(img.convert("L")).mean()
+
+
+
+def end_movement(x, y, w, l):
+    """Determine whether the orb-moving phase or game is done
+    args: 
+        x, y, w, l: board sizes
+        return: True (orb-moving available), False (game done)"""
+
+    available_threshold = 45
+    unavailable_threshold = 40
+
+
+    board_top = y + l - BOTTOM_MARGIN - ROWS * (w - LEFT_MARGIN - RIGHT_MARGIN) / COLS
+    nearest_brightness = []
+
+    while True:
+            img = capture_region(x, board_top, w, l)
+            
+            nearest_brightness.append(region_brightness(img))
+            time.sleep(0.7)
+
+            print(nearest_brightness)
+            if (len(nearest_brightness) == 4):
+
+                # polling data of 4, prevent overshooting (max), remaining 3 be mean
+                #mean = nearest_brightness.copy()
+                #mean.pop(mean.index(np.median(mean)))
+
+                if (np.mean(nearest_brightness) < unavailable_threshold):
+                    nearest_brightness.pop(0)
+                    continue
+                elif (unavailable_threshold < np.mean(nearest_brightness) <available_threshold):
+                    print("40<x<50")
+                    return False
+                else:
+                    print("x>50")
+                    return True
+
+    
+
+
+
+
+
+
+
