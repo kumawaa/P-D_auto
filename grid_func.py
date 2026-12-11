@@ -2,13 +2,49 @@ import Quartz
 from PIL import Image, ImageDraw
 import pyautogui
 import time
+import os
 import numpy as np
-import cv
+import matplotlib.pyplot as plt
+import cv2 as cv
+
 
 COLS, ROWS = 6, 5
 LEFT_MARGIN   = 8
 RIGHT_MARGIN  = 8
 BOTTOM_MARGIN = 8
+
+def ability_availability(x, y, w, l, up_threshold=5.5):
+    """Return [available_1, ..., available_6] for ability slots 1-6 (left to right).
+
+    A portrait sits higher when its skill is available and lower when it is not.
+    The top edge of each portrait is found from the strongest horizontal edge near
+    the top of its grid box. Its offset below the box top is measured in points:
+    up  (available)     ~3.5 pt
+    down (not available) ~7.5 to 10.5 pt
+    A slot is available when its offset is below `up_threshold`.
+    """
+    _, cells = generate_grid(x, y, w, l)
+    boxes = get_grid_monsters(cells)
+    img = capture_region(x, y, w, l)
+    s = img.width / w                              # 2.0 on Retina
+    gray = np.asarray(img.convert("L")).astype(float)
+
+    available = []
+    for c in range(COLS):
+        left, top, right, _ = boxes[(c, 0)]
+        l0, r0 = int((left - x) * s), int((right - x) * s)
+        a = int(l0 + 0.2 * (r0 - l0))              # middle 60% of the column
+        b = int(l0 + 0.8 * (r0 - l0))
+        t0 = int((top - y - 25) * s)               # search band around the box top
+        t1 = int((top - y + 25) * s)
+        band = gray[t0:t1, a:b]
+        edge = np.abs(np.diff(band, axis=0)).mean(axis=1)
+        edge_row = t0 + int(edge.argmax())         # pixel row of the top edge
+        offset_pt = edge_row / s - (top - y)       # points below the box top
+        available.append(bool(offset_pt < up_threshold))
+
+    return available
+
 
 
 def find_window(name="iPhone Mirroring"):
@@ -190,7 +226,7 @@ def get_orbs_center(cells):
     return center
 
 
-def drag_orb(start, end, duration=0.5):
+def drag_orb(start, end, duration=0.15):
     """Press on the start cell, move to the end cell while held, then release.
 
     Args:
@@ -199,21 +235,10 @@ def drag_orb(start, end, duration=0.5):
         hold: Seconds to wait after pressing before moving, so the game registers the grab.
         duration: Seconds the move from start to end takes.
     """
-    # pyautogui.moveTo(start[0], start[1])
-    # pyautogui.mouseDown(button='left')
-    # pyautogui.moveTo(end[0], end[1], duration=duration)
-    # pyautogui.mouseUp(button='left')
 
     pyautogui.moveTo(start[0], start[1])
     pyautogui.dragTo(end[0], end[1], duration=duration,button='left')
     pyautogui.mouseUp(button='left')
-
-
-
-def region_brightness(img):
-    """Mean luminance (0-255) of a PIL image."""
-    return np.asarray(img.convert("L")).mean()
-
 
 
 def end_movement(x, y, w, l):
@@ -222,41 +247,45 @@ def end_movement(x, y, w, l):
         x, y, w, l: board sizes
         return: True (orb-moving available), False (game done)"""
 
-    available_threshold = 45
-    unavailable_threshold = 40
-
-
     board_top = y + l - BOTTOM_MARGIN - ROWS * (w - LEFT_MARGIN - RIGHT_MARGIN) / COLS
-    nearest_brightness = []
-
-    while True:
-            img = capture_region(x, board_top, w, l)
-            
-            nearest_brightness.append(region_brightness(img))
-            time.sleep(0.7)
-
-            print(nearest_brightness)
-            if (len(nearest_brightness) == 4):
-
-                # polling data of 4, prevent overshooting (max), remaining 3 be mean
-                #mean = nearest_brightness.copy()
-                #mean.pop(mean.index(np.median(mean)))
-
-                if (np.mean(nearest_brightness) < unavailable_threshold):
-                    nearest_brightness.pop(0)
-                    continue
-                elif (unavailable_threshold < np.mean(nearest_brightness) <available_threshold):
-                    print("40<x<50")
-                    return False
-                else:
-                    print("x>50")
-                    return True
-
     
+    while True:
+            
+            max = 55
+            done = 88
+            delta = 8
+            img_PIL = np.array(capture_region(x,board_top,w,l))
 
+            hsv1 = cv.cvtColor(img_PIL,cv.COLOR_BGR2HSV)
+            cropped1 = hsv1.mean()
+            print(cropped1)
+            time.sleep(1)
 
+            if max < cropped1 < done-delta :
+                print("done")
+                return True
+            else:
+                continue
+            
 
+def check_awak_lock(x,y,w,l):
 
+    path = os.getcwd()+"/Gameplay_data/"
+    test_board = np.array(capture_region(x,y,w,l))
+    needle_img = cv.imread(path+"awakenX.png")
+    needle_img = cv.cvtColor(needle_img,cv.COLOR_BGR2RGB)
 
+    result = cv.matchTemplate(test_board,needle_img,cv.TM_CCOEFF_NORMED)
+    _, max_val, _, _ = cv.minMaxLoc(result)
+
+    threshold = 0.8
+    if max_val>=threshold:
+        print('found')
+        return True
+    
+    else:
+        print('not found')
+        return False
+    
 
 
