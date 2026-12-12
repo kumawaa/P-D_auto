@@ -15,7 +15,7 @@ def gameplay_gintoki(x_coord, y_coord, width, length,curr_board):
     orbs = get_orbs_center(grid_boxes)
     
     pyautogui.click(start_x,start_y,clicks=2,interval=0.1)
-    time.sleep(3)
+    time.sleep(4.5)
     end_movement(x_coord, y_coord, width, length)
 
     game_on = True

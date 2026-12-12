@@ -247,21 +247,21 @@ def end_movement(x, y, w, l):
         x, y, w, l: board sizes
         return: True (orb-moving available), False (game done)"""
 
-    board_top = y + l - BOTTOM_MARGIN - ROWS * (w - LEFT_MARGIN - RIGHT_MARGIN) / COLS
+    cell = (w - LEFT_MARGIN - RIGHT_MARGIN) / COLS
+    board_top = y + l - BOTTOM_MARGIN - ROWS * cell
+    board_h = ROWS * cell
     
     while True:
             
-            max = 55
-            done = 88
-            delta = 8
-            img_PIL = np.array(capture_region(x,board_top,w,l))
+            done = 130
+            img_PIL = np.array(capture_region(x,board_top,w,board_h))
 
-            hsv1 = cv.cvtColor(img_PIL,cv.COLOR_BGR2HSV)
-            cropped1 = hsv1.mean()
+            hsv1 = cv.cvtColor(img_PIL,cv.COLOR_RGB2HSV)
+            cropped1 = hsv1[:,:,2].mean()
             print(cropped1)
             time.sleep(1)
 
-            if max < cropped1 < done-delta :
+            if cropped1 > done :
                 print("done")
                 return True
             else:
@@ -288,4 +288,19 @@ def check_awak_lock(x,y,w,l):
         return False
     
 
+def img2hsvp(img):
+    
+    hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV_FULL)
+    # Shift hue by +10 so red wraps cleanly around 0 (FULL hue scale is 0..255)
+    hsv[:, :, 0] = (hsv[:, :, 0].astype(np.int16) + 10) % 256
+    h, s, v = cv.split(hsv)
 
+    # Mask to ignore white glare and dark borders
+    mask = (s > 100) & (v > 100)
+    valid_h = h[mask]
+
+    if valid_h.size == 0:
+        return None, None, None
+
+    p10, median, p90 = np.percentile(valid_h, [10, 50, 90])
+    return p10, median, p90
