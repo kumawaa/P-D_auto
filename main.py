@@ -5,7 +5,6 @@ def main():
 
     curr = board()
     gameplay_gintoki(curr.x, curr.y, curr.w, curr.l,curr)
-
     
     
 if __name__ == "__main__":

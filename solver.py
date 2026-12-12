@@ -55,7 +55,7 @@ def gameplay_gintoki(x_coord, y_coord, width, length,curr_board):
                     time.sleep(0.2)
                     pyautogui.click(abilites.get(i)[0], abilites.get(i)[1],clicks=2, interval=0.1)
                     print("clicked")
-                    time.sleep(3.5) #ability banner time
+                    time.sleep(3) #ability banner time
 
                     # drag orb
                     drag_orb(orbs.get((1,0)), orbs.get((2,0)))
@@ -68,7 +68,7 @@ def gameplay_gintoki(x_coord, y_coord, width, length,curr_board):
                 time.sleep(0.2)
                 pyautogui.click(abilites.get(4)[0], abilites.get(4)[1],clicks=2, interval=0.1)
                 print("clicked")
-                time.sleep(3.5) #ability banner time
+                time.sleep(3) #ability banner time
 
                 # drag orb
                 drag_orb(orbs.get((1,0)), orbs.get((5,0)))

@@ -272,8 +272,8 @@ def check_awak_lock(x,y,w,l):
 
     path = os.getcwd()+"/Gameplay_data/"
     test_board = np.array(capture_region(x,y,w,l))
+    test_board = cv.cvtColor(test_board,cv.COLOR_BGR2RGB)
     needle_img = cv.imread(path+"awakenX.png")
-    needle_img = cv.cvtColor(needle_img,cv.COLOR_BGR2RGB)
 
     result = cv.matchTemplate(test_board,needle_img,cv.TM_CCOEFF_NORMED)
     _, max_val, _, _ = cv.minMaxLoc(result)
