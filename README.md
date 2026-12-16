@@ -5,11 +5,15 @@ Some dungeons in this game is easy but time-consuming. So, I'm trying to automat
 
 Demonstration:
 Solving board with all colors:
-https://github.com/user-attachments/assets/89759d38-bfaf-4d30-8a97-9118852f474f
+<p align="center">
+  <video src = "https://github.com/user-attachments/assets/89759d38-bfaf-4d30-8a97-9118852f474f">
+</p>
 
 Solved board before vs after:
-<img width="300" height="300" alt="Before" src="https://github.com/user-attachments/assets/7e85b505-b941-4f39-996b-fad5566d60f4" />
-<img width="300" height="300" alt="rainbow_after" src="https://github.com/user-attachments/assets/ba25e438-2301-4b5a-a897-1a6b16824a16" />
+<p float="left">
+  <img width="300" height="300" alt="Before" src="https://github.com/user-attachments/assets/7e85b505-b941-4f39-996b-fad5566d60f4" />
+  <img width="300" height="300" alt="rainbow_after" src="https://github.com/user-attachments/assets/ba25e438-2301-4b5a-a897-1a6b16824a16" />
+</p>
     
 Next step, implement another team that scans the board and find the path with maximum combo.
 - Scans board and save every orb and its location (done)
