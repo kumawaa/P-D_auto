@@ -9,9 +9,8 @@ Solving board with all colors:
   <video src="https://github.com/user-attachments/assets/32cfe72d-d090-471c-a8d0-e23abee73d6d" width="100%"></video>
 </div>
 
-
-<div align="center">
 Solved board before vs after:
+<div align="center">
   <img src="https://github.com/user-attachments/assets/7e85b505-b941-4f39-996b-fad5566d60f4" width="300" alt="Before" />
   <img src="https://github.com/user-attachments/assets/ba25e438-2301-4b5a-a897-1a6b16824a16" width="340" alt="Rainbow After" />
 </div>
