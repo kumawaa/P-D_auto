@@ -12,7 +12,6 @@ Solving board with all colors:
 
 <div align="center">
 Solved board before vs after:
-------------------------------------
   <img src="https://github.com/user-attachments/assets/7e85b505-b941-4f39-996b-fad5566d60f4" width="300" alt="Before" />
   <img src="https://github.com/user-attachments/assets/ba25e438-2301-4b5a-a897-1a6b16824a16" width="340" alt="Rainbow After" />
 </div>
