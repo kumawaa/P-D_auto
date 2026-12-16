@@ -5,7 +5,7 @@ Some dungeons in this game is easy but time-consuming. So, I'm trying to automat
 
 Demonstration:
 Solving board with all colors:
-<div align="center">
+<div>
   <video src="https://github.com/user-attachments/assets/32cfe72d-d090-471c-a8d0-e23abee73d6d" width="100%"></video>
 </div>
 
@@ -13,7 +13,7 @@ Solving board with all colors:
 Solved board before vs after:
 <div align="center">
   <img src="https://github.com/user-attachments/assets/7e85b505-b941-4f39-996b-fad5566d60f4" width="300" alt="Before" />
-  <img src="https://github.com/user-attachments/assets/ba25e438-2301-4b5a-a897-1a6b16824a16" width="300" alt="Rainbow After" />
+  <img src="https://github.com/user-attachments/assets/ba25e438-2301-4b5a-a897-1a6b16824a16" width="350" alt="Rainbow After" />
 </div>
 
     
