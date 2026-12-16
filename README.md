@@ -23,18 +23,21 @@ Next step, implement another team that scans the board and find the path with ma
 
 
 Reflections (ongoing):
-Board's state (ok to move / not ok to move)
-    - Using time sleep -> HSV mean -> HSV brightness
-Image characteristics
-    - size / clarity matters in object detection (template match)
-Algorithm
-    - beam search over BFS (nearly instant finding a solution)
-    - 4 directions over 8 to simplfy algo
-    - design heuristic function (score: color with least # orbs > main 5 colors > heart)
-Codebase
-    - Think more before actual coding
-    - better documentation
 
+Board's state (ok to move / not ok to move)
+- Using time sleep -> HSV mean -> HSV brightness
+
+Image characteristics
+- size / clarity matters in object detection (template match)
+
+Algorithm
+- beam search over BFS (nearly instant finding a solution)
+- 4 directions over 8 to simplfy algo
+- design heuristic function (score: color with least # orbs > main 5 colors > heart)
+
+Codebase
+- Think more before actual coding
+- better documentation
 
 
 Future modifications:
@@ -46,7 +49,6 @@ Future modifications:
 
 
 Reference resources:
-https://cory.li/puzzle-and-dragons/#core-gameplay
-https://github.com/Cixelyn/pndsolver
-https://github.com/kennytm/pndopt
-Youtube
+- https://cory.li/puzzle-and-dragons/#core-gameplay
+- https://github.com/Cixelyn/pndsolver
+- https://github.com/kennytm/pndopt
