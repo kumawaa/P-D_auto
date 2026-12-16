@@ -269,7 +269,10 @@ def end_movement(x, y, w, l):
             
 
 def check_awak_lock(x,y,w,l):
-
+    """Check if awakening abilites are locked
+    args: 
+            x, y, w, l: board sizes
+            return: True (awakening locked), False (not locked)"""
     path = os.getcwd()+"/Gameplay_data/"
     test_board = np.array(capture_region(x,y,w,l))
     test_board = cv.cvtColor(test_board,cv.COLOR_BGR2RGB)
@@ -289,6 +292,9 @@ def check_awak_lock(x,y,w,l):
     
 
 def img2hsvp(img):
+    """ convert given img from BGR to HSV, and also removing white glares (borders) and turn them into black
+    arg: 
+        img"""
     
     hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV_FULL)
     # Shift hue by +10 so red wraps cleanly around 0 (FULL hue scale is 0..255)

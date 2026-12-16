@@ -21,6 +21,7 @@ class board:
 
         self.abilitiesTF = ability_availability(x_coord,y_coord,width,length)
         self.grid = [[0 for _ in range(6)] for _ in range(5)]
+        self.scan_orbs()
 
 
     def update_abs_availability (self):
@@ -77,6 +78,30 @@ class board:
                     best_name, best_dist = fname, d
 
             self.grid[k[1]][k[0]] = Orb(v[0], v[1], v[2], v[3], best_name, orb_board_img)
+
+
+def grid_to_image(grid, cell_size=96, bg=(30, 30, 30)):
+    """Draw a [][] grid of Orbs as an image, using the orb pictures in Gameplay_data/orbs.
+    args:
+        grid: [][] containing Orbs (Orb.c is the orb's image filename) or 0 for empty
+        cell_size: width and height of each cell in pixels
+        bg: background color for empty cells and unidentified orbs
+    """
+    orb_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Gameplay_data", "orbs")
+    rows, cols = len(grid), len(grid[0])
+    img = Image.new("RGB", (cols * cell_size, rows * cell_size), bg)
+
+    tiles = {}  # filename -> resized orb picture, loaded once
+    for r in range(rows):
+        for c in range(cols):
+            o = grid[r][c]
+            if not o or o.c == "None":
+                continue
+            if o.c not in tiles:
+                tiles[o.c] = Image.open(os.path.join(orb_dir, o.c)).convert("RGBA").resize((cell_size, cell_size))
+            img.paste(tiles[o.c], (c * cell_size, r * cell_size), tiles[o.c])
+
+    img.show()  # opens the picture in the default viewer (Preview on macOS)
 
 
 

@@ -21,6 +21,7 @@ Codebase
 
 
 Future modifications:
+- Include videos for demonstrations (for the 2 teams)
 - include more orb kinds
 - certain roulette position that changes the orb continuously
 
